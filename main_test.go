@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"io/ioutil"
 	"os"
 	"reflect"
@@ -369,5 +370,17 @@ func TestUngronStreamRequiresArray(t *testing.T) {
 	code, err := ungron(bytes.NewBufferString("json = {};\n"), &out, optMonochrome|optStream)
 	if code != exitParseStatements || err == nil || out.Len() != 0 {
 		t.Fatalf("got exit %d, error %v and output %q for non-array input", code, err, out.String())
+	}
+}
+
+func TestUngronStreamReportsWriteFailure(t *testing.T) {
+	reader, writer := io.Pipe()
+	defer writer.Close()
+	reader.Close()
+
+	input := bytes.NewBufferString("json = [];\njson[0] = 1;\n")
+	code, err := ungron(input, writer, optMonochrome|optStream)
+	if code != exitJSONEncode || err == nil {
+		t.Fatalf("got exit %d and error %v with closed output pipe", code, err)
 	}
 }

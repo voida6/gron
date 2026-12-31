@@ -426,9 +426,8 @@ func printJSON(w io.Writer, value interface{}, opts int) error {
 	// Fprintf below
 	j = bytes.TrimSpace(j)
 
-	fmt.Fprintf(w, "%s\n", j)
-
-	return nil
+	_, err := fmt.Fprintf(w, "%s\n", j)
+	return err
 }
 
 // gronValues prints just the scalar values from some input gron statements
